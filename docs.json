@@ -39,8 +39,10 @@
             "group": "Getting started",
             "pages": [
               "index",
-              "quickstart",
-              "development"
+              "installation",
+              "environment",
+              "deployment",
+              "tauri-desktop"
             ]
           },
           {
