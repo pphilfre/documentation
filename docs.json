@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "almond",
   "name": "Markup",
-  "description": "Write and share notes in Markup or run your own server with PostgreSQL.",
+  "description": "Write and share notes in Markup or run your own frontend with Convex or PostgreSQL.",
   "colors": {
     "primary": "#7C3AED",
     "light": "#A78BFA",
@@ -37,6 +37,12 @@
               "environment",
               "deployment",
               "maintenance"
+            ]
+          },
+          {
+            "group": "Convex",
+            "pages": [
+              "convex"
             ]
           }
         ]

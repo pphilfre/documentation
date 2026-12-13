@@ -1,0 +1,84 @@
+---
+title: "Use Convex"
+description: "Run your own Markup frontend with a hosted Convex backend and WorkOS sign-in."
+---
+
+Convex is Markup's default sync backend. You can run your own frontend connected to a Convex cloud deployment. You'll need Git, Node.js 22.13 or later in the 22.x series or Node.js 24+, npm, a Convex account, and a WorkOS AuthKit environment.
+
+<Note>
+  The app's custom self-hosted Convex server selector is currently unavailable because custom deployment authentication is not implemented. For a database on your own infrastructure, use [PostgreSQL](/installation).
+</Note>
+
+## Install and connect Convex
+
+```bash
+git clone https://github.com/pphilfre/markup.git
+cd markup
+npm ci
+npx prisma generate
+npx convex dev
+```
+
+Follow the Convex CLI prompts to choose or create a project. Keep this process running while you configure authentication. It creates the development deployment settings in `.env.local`.
+
+## Configure the frontend
+
+Add these values to `.env.local`. Preserve the `CONVEX_DEPLOYMENT` value created by the CLI and use your deployment's URL.
+
+```dotenv
+NEXT_PUBLIC_DB_PROVIDER=convex
+NEXT_PUBLIC_CONVEX_URL=https://your-deployment.convex.cloud
+WORKOS_CLIENT_ID=client_replace_me
+WORKOS_API_KEY=sk_replace_me
+WORKOS_COOKIE_PASSWORD=replace_with_a_random_secret_of_at_least_32_characters
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/callback
+```
+
+Register `http://localhost:3000/callback` as a redirect URI in the same WorkOS environment. Set the matching client ID in your Convex development deployment too.
+
+```bash
+npx convex env set WORKOS_CLIENT_ID client_replace_me
+```
+
+The backend reads this value from Convex's environment. Setting it only in the frontend's environment file leaves backend authentication unconfigured.
+
+## Enable private invitations
+
+In your WorkOS environment's JWT template, preserve existing claims and add the following fields. See [WorkOS JWT templates](https://workos.com/docs/authkit/jwt-templates) for the template editor and syntax.
+
+```jsonc
+{
+  "markup_email": {{ user.email }},
+  "markup_email_verified": {{ user.email_verified }}
+}
+```
+
+Invited readers need a verified email address and a fresh sign-in session. Markup checks these claims when opening private shares.
+
+## Start and check sync
+
+Stop the standalone Convex development process, then run the app's combined development command.
+
+```bash
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000), sign in, and create a test note. Open a second browser profile and sign in with the same account to confirm the note syncs.
+
+If sign-in succeeds but sync fails, check that both deployments use the same WorkOS client ID. The app accepts the WorkOS issuer `https://api.workos.com/user_management/<client-id>`. Legacy tokens using `https://api.workos.com/` also need an `aud` claim matching the client ID.
+
+## Deploy the frontend and backend
+
+Configure the frontend host with the environment values above, replacing localhost with your public HTTPS origin and callback URL. Use the production Convex URL for `NEXT_PUBLIC_CONVEX_URL`, register the production callback in WorkOS, and configure the matching production client ID on both services.
+
+Set `WORKOS_CLIENT_ID` in the Convex production deployment before deploying.
+
+```bash
+npx convex env set --prod WORKOS_CLIENT_ID client_replace_me
+npm run build:convex
+```
+
+The build command deploys the Convex backend and builds the Next.js frontend. On a Node.js server, run `npm run start` to serve the resulting frontend. For automated builds, configure the host with the production deployment's `CONVEX_DEPLOY_KEY` as described in [Convex deployment guidance](https://docs.convex.dev/production/hosting).
+
+To update, review the release notes, pull the app changes, and rerun the deployment build. Manage Convex backups through your Convex deployment. The [Docker backup commands](/maintenance) apply to PostgreSQL.

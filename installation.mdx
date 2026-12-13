@@ -5,7 +5,7 @@ description: "Start the web app and PostgreSQL together with Docker Compose."
 
 Use this guide to run your own Markup server. To write on the hosted site, [open Markup](https://markup.freddiephilpot.dev). If you already manage PostgreSQL, you can [run the app with Node.js](/deployment).
 
-You'll need Git, Docker with Compose, and a WorkOS AuthKit environment for sign-in. The app's custom Convex server option is currently unavailable.
+You'll need Git, Docker with Compose, and a WorkOS AuthKit environment for sign-in. To use a hosted Convex backend, follow the [Convex guide](/convex).
 
 ## Get the app
 
@@ -37,3 +37,4 @@ Open [localhost:3001](http://localhost:3001) or your configured domain. Sign in 
 For public access, configure your reverse proxy to forward HTTPS requests to `http://127.0.0.1:3001` and preserve the public host and protocol.
 
 See [Backups and updates](/maintenance) before upgrading or moving your server.
+

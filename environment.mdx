@@ -3,6 +3,8 @@ title: "Environment variables"
 description: "Set the database password, site address, and WorkOS credentials for your server."
 ---
 
+For Convex deployment variables and authentication, follow [Use Convex](/convex). The settings below cover PostgreSQL installations.
+
 ## Docker Compose
 
 Create `.env` in the Markup app directory. Replace the four placeholders below. Keep this file out of version control.
@@ -35,3 +37,4 @@ OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
 ```
 
 Run `docker compose up -d` to apply changed runtime values. When you submit an AI request, Markup sends the context you include to OpenRouter.
+
