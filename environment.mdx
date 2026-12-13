@@ -1,209 +1,37 @@
 ---
-title: "Environment Variables"
-description: "Environment configuration reference for Markup."
+title: "Environment variables"
+description: "Set the database password, site address, and WorkOS credentials for your server."
 ---
 
-# Environment Variables
+## Docker Compose
 
-Markup uses environment variables for database connectivity, authentication, and application configuration.
-
-Create a `.env.local` file in the project root.
-
----
-
-# Full Example
+Create `.env` in the Markup app directory. Replace the four placeholders below. Keep this file out of version control.
 
 ```dotenv
-# PostgreSQL / Prisma
-DATABASE_URL=postgresql://markup:password@localhost:5432/markup
-
-# WorkOS AuthKit
-WORKOS_CLIENT_ID=client_xxxxxxxxx
-WORKOS_API_KEY=sk_test_xxxxxxxxx
-WORKOS_COOKIE_PASSWORD=replace_with_secure_random_string
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/api/auth/callback
+POSTGRES_PASSWORD=replace_with_random_hex
+WORKOS_CLIENT_ID=client_replace_me
+WORKOS_API_KEY=sk_replace_me
+WORKOS_COOKIE_PASSWORD=replace_with_a_different_random_hex
+NEXT_PUBLIC_SITE_URL=http://localhost:3001
+NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3001/callback
 ```
 
----
+Run `openssl rand -hex 32` twice to generate separate database and cookie secrets. Use at least 32 characters for the cookie password. The database password takes effect after you [edit both values in Compose](/installation#configure-your-server).
 
-# Database Variables
+## WorkOS and your domain
 
-## DATABASE\_URL
+Use the client ID and API key from the same WorkOS environment. Set the site URL to the address you open in your browser. Register the exact callback URL in WorkOS, including the scheme and port.
 
-PostgreSQL connection string used by Prisma.
+For example, if you open `https://notes.example.com`, use `https://notes.example.com/callback` for both the WorkOS redirect URI and `NEXT_PUBLIC_WORKOS_REDIRECT_URI`.
 
-Example:
+## Database and optional AI
 
-```dotenv
-DATABASE_URL=postgresql://username:password@localhost:5432/markup
+Compose sets `NEXT_PUBLIC_DB_PROVIDER=postgres` and supplies `DATABASE_URL` using the internal host `db`. For a [manual installation](/deployment), supply both values yourself.
+
+To enable AI for signed-in users, set `OPENROUTER_API_KEY` on the server. With Docker, add the following line under the **app** service's `environment` section and put the key in `.env`.
+
+```yaml
+OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
 ```
 
-### Format
-
-```txt
-postgresql://USER:PASSWORD@HOST:PORT/DATABASE
-```
-
-### Example Providers
-
-#### Local PostgreSQL
-
-```dotenv
-DATABASE_URL=postgresql://postgres:password@localhost:5432/markup
-```
-
-#### Docker PostgreSQL
-
-```dotenv
-DATABASE_URL=postgresql://markup:markup_password@db:5432/markup
-```
-
-#### Supabase
-
-```dotenv
-DATABASE_URL=postgresql://postgres:[PASSWORD]@db.[PROJECT].supabase.co:5432/postgres
-```
-
-#### Neon
-
-```dotenv
-DATABASE_URL=postgresql://user:password@ep-example.eu-central-1.aws.neon.tech/markup?sslmode=require
-```
-
----
-
-# WorkOS Variables
-
-## WORKOS\_CLIENT\_ID
-
-Client ID for your WorkOS application.
-
-Example:
-
-```dotenv
-WORKOS_CLIENT_ID=client_123456789
-```
-
----
-
-## WORKOS\_API\_KEY
-
-Secret API key from the WorkOS dashboard.
-
-Example:
-
-```dotenv
-WORKOS_API_KEY=sk_test_123456789
-```
-
-Keep this value private.
-
----
-
-## WORKOS\_COOKIE\_PASSWORD
-
-Encryption secret used for session cookies.
-
-Generate a secure value:
-
-```bash
-openssl rand -base64 32
-```
-
-Example:
-
-```dotenv
-WORKOS_COOKIE_PASSWORD=long_secure_random_string
-```
-
----
-
-## NEXT\_PUBLIC\_WORKOS\_REDIRECT\_URI
-
-Authentication callback URL.
-
-### Local Development
-
-```dotenv
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/api/auth/callback
-```
-
-### Production Example
-
-```dotenv
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://yourdomain.com/api/auth/callback
-```
-
----
-
-# Local Development Example
-
-```dotenv
-DATABASE_URL=postgresql://markup:password@localhost:5432/markup
-
-WORKOS_CLIENT_ID=client_xxxxx
-WORKOS_API_KEY=sk_test_xxxxx
-WORKOS_COOKIE_PASSWORD=super_secure_random_string
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/api/auth/callback
-```
-
----
-
-# Docker Example
-
-```dotenv
-DATABASE_URL=postgresql://markup:markup_password@db:5432/markup
-
-WORKOS_CLIENT_ID=client_xxxxx
-WORKOS_API_KEY=sk_test_xxxxx
-WORKOS_COOKIE_PASSWORD=super_secure_random_string
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/api/auth/callback
-```
-
----
-
-# Production Recommendations
-
-- Never commit `.env.local`
-- Use strong random secrets
-- Store secrets in your hosting provider
-- Rotate API keys periodically
-- Restrict database network access
-- Enable SSL for production PostgreSQL connections
-
----
-
-# Common Issues
-
-## Prisma Cannot Connect to Database
-
-Check:
-
-- PostgreSQL is running
-- Database credentials are correct
-- Port is accessible
-- SSL settings are configured correctly
-
----
-
-## WorkOS Redirect Errors
-
-Ensure the callback URL matches exactly:
-
-```txt
-/api/auth/callback
-```
-
-Also verify the redirect URI is configured in the WorkOS dashboard.
-
----
-
-# Ignoring Environment Files
-
-Add environment files to `.gitignore`:
-
-```gitignore
-.env
-.env.local
-.env.production
-```
+Run `docker compose up -d` to apply changed runtime values. When you submit an AI request, Markup sends the context you include to OpenRouter.

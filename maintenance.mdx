@@ -1,0 +1,34 @@
+---
+title: "Backups and updates"
+description: "Back up PostgreSQL, update a Docker installation, and diagnose startup or sign-in issues."
+---
+
+## Back up your data
+
+The Docker setup keeps PostgreSQL data in the `postgres_data` volume. Run these commands from the app directory with the database running.
+
+```bash
+docker compose exec -T db pg_dump -U markup -d markup -Fc -f /tmp/markup.dump
+docker compose exec -T db pg_restore --list /tmp/markup.dump
+docker compose cp db:/tmp/markup.dump ./markup.dump
+docker compose exec -T db rm /tmp/markup.dump
+```
+
+Move the dump to protected storage outside the repository. Keep a separate copy of your server configuration and test the dump on a spare database. A database backup excludes [device-only documents](/files).
+
+## Update the app
+
+1. Check the [release notes](https://github.com/pphilfre/markup/releases) and make a fresh backup.
+2. Run `git pull --ff-only`. If Git reports a conflict with your Compose edits, reconcile the changes before rebuilding. Keep your password references and port binding.
+3. Run `docker compose up -d --build`. The app applies pending migrations at startup.
+4. Run `docker compose logs --tail=50 app` and confirm you can sign in and open an existing note.
+
+Use `docker compose down` to stop the stack. The `-v` flag deletes the database volume.
+
+## Troubleshoot
+
+**The app keeps restarting.** Check `docker compose ps` and `docker compose logs --tail=50 db app`. If authentication fails, compare the password in the connection URL with the database user's password. Changing `POSTGRES_PASSWORD` after initial setup leaves the existing database password unchanged.
+
+**Sign-in returns to the wrong address.** Compare the public URL, the [callback setting](/environment#workos-and-your-domain), and the redirect registered in WorkOS. Docker exposes port `3001` by default, while a manual installation uses `3000`.
+
+**A note is missing on another device.** Check the original browser profile first. Confirm both devices use the same server and account. Export the original note before clearing any browser data.

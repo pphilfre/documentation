@@ -1,201 +1,39 @@
 ---
-title: "Installation"
-description: "Install and configure Markup locally for development."
+title: "Run Markup with Docker"
+description: "Start the web app and PostgreSQL together with Docker Compose."
 ---
 
-# Installation
+Use this guide to run your own Markup server. To write on the hosted site, [open Markup](https://markup.freddiephilpot.dev). If you already manage PostgreSQL, you can [run the app with Node.js](/deployment).
 
-## Requirements
+You'll need Git, Docker with Compose, and a WorkOS AuthKit environment for sign-in. The app's custom Convex server option is currently unavailable.
 
-Before starting, ensure you have the following installed:
-
-- Node.js 18\+ (latest LTS recommended)
-- npm or another compatible package manager
-- PostgreSQL database
-- WorkOS application credentials
-
-Optional:
-
-- Rust toolchain
-- Tauri v2 CLI (for desktop builds)
-
----
-
-# Clone the Repository
+## Get the app
 
 ```bash
 git clone https://github.com/pphilfre/markup.git
 cd markup
 ```
 
----
+## Configure your server
 
-# Install Dependencies
+1. In WorkOS, register `http://localhost:3001/callback` as a redirect URI. For a public server, use your HTTPS address followed by `/callback`.
+2. Create [the environment file](/environment) in the same directory as `docker-compose.yml`.
+3. In `docker-compose.yml`, replace both occurrences of `markup_password` with `${POSTGRES_PASSWORD}`. This gives the database and the app the same password from your environment file.
+4. For a local test or a reverse proxy on the same host, change the port mapping from `"3001:3000"` to `"127.0.0.1:3001:3000"`.
 
-```bash
-npm install
-```
-
----
-
-# Configure Environment Variables
-
-Create a `.env.local` file in the project root.
-
-Example configuration:
-
-```dotenv
-# PostgreSQL / Prisma
-DATABASE_URL=postgresql://user:password@localhost:5432/markup
-
-# WorkOS AuthKit
-WORKOS_CLIENT_ID=
-WORKOS_API_KEY=
-WORKOS_COOKIE_PASSWORD=
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/api/auth/callback
-```
-
-## Environment Variable Details
-
-### DATABASE\_URL
-
-PostgreSQL connection string used by Prisma.
-
-Example:
-
-```dotenv
-DATABASE_URL=postgresql://markup:password@localhost:5432/markup
-```
-
-### WORKOS\_CLIENT\_ID
-
-Your WorkOS application client ID.
-
-### WORKOS\_API\_KEY
-
-Your WorkOS secret API key.
-
-### WORKOS\_COOKIE\_PASSWORD
-
-A long random string used for session encryption.
-
-You can generate one with:
+## Start Markup
 
 ```bash
-openssl rand -base64 32
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=50 app
 ```
 
-### NEXT\_PUBLIC\_WORKOS\_REDIRECT\_URI
+Compose waits for PostgreSQL to report healthy. The app then runs Prisma migrations before starting the web server.
 
-Authentication callback URL.
+Open [localhost:3001](http://localhost:3001) or your configured domain. Sign in and create a test note. Open a second browser profile, sign in to the same account, and check that the note appears. This tests account sync independently of browser storage.
 
-For local development:
+For public access, configure your reverse proxy to forward HTTPS requests to `http://127.0.0.1:3001` and preserve the public host and protocol.
 
-```dotenv
-NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3000/api/auth/callback
-```
-
----
-
-# Database Setup
-
-Generate the Prisma client:
-
-```bash
-npx prisma generate
-```
-
-Run database migrations:
-
-```bash
-npx prisma migrate dev
-```
-
-(Optional) Open Prisma Studio:
-
-```bash
-npx prisma studio
-```
-
----
-
-# Start the Development Server
-
-```bash
-npm run dev
-```
-
-Open the app:
-
-```txt
-http://localhost:3000
-```
-
----
-
-# Production Build
-
-Build the application:
-
-```bash
-npm run build
-```
-
-Start the production server:
-
-```bash
-npm run start
-```
-
----
-
-# Optional - Tauri Desktop
-
-## Run Desktop Development Build
-
-```bash
-npm run tauri:dev
-```
-
-## Build Desktop Application
-
-```bash
-npm run tauri:build
-```
-
----
-
-# Troubleshooting
-
-## Prisma Client Errors
-
-Regenerate the Prisma client:
-
-```bash
-npx prisma generate
-```
-
-## Migration Issues
-
-Reset the local database:
-
-```bash
-npx prisma migrate reset
-```
-
-## Port Already in Use
-
-Run the app on another port:
-
-```bash
-npm run dev -- -p 3001
-```
-
----
-
-# Next Steps
-
-- Configure deployment environment variables
-- Set up PostgreSQL backups
-- Configure WorkOS authentication providers
-- Build the optional Tauri desktop app
+See [Backups and updates](/maintenance) before upgrading or moving your server.

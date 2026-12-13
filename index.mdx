@@ -1,69 +1,38 @@
-# Markup
-
-Markup is a fast, keyboard-driven markdown workspace designed for structured thinking, writing, and visual knowledge organisation. It is built with **Next.js**, **TypeScript**, **PostgreSQL**, **Prisma**, **WorkOS AuthKit**, and **shadcn/ui**, and runs across both web and desktop via **Tauri**.
-
-It combines a high-performance markdown editor with tools for exploring and connecting ideas, including graph-based navigation, whiteboards, mind maps, and real-time collaboration features.
-
+---
+title: "Your first note"
+description: "Start in your browser, find your way around the workspace, and reopen what you wrote."
 ---
 
-## Core capabilities
+[Open Markup](https://markup.freddiephilpot.dev) to write without an account. If you want to run your own server, start with [Self-hosting](/installation).
 
-- Keyboard-first markdown editor with fast navigation and editing workflows
-- Live preview supporting:
-  - GitHub Flavoured Markdown (GFM)
-  - Mathematical expressions via KaTeX
-  - Syntax highlighting for code blocks
-  - Mermaid diagrams for visualisation
-- Multiple workspace modes:
-  - Editor
-  - Split view
-  - Preview-only mode
-  - Graph view (backlink and relationship mapping)
-  - Whiteboard mode
-  - Mind map mode
-- Structured file and folder system with:
-  - Hierarchy support
-  - Tags and pinning
-  - Custom colours and icons
-- Full-text search via Spotlight-style interface
-- Sharing system with public and private read-only links
-- Cloud-backed persistence using PostgreSQL and Prisma
-- Offline-aware editing with later synchronisation
-- Authentication powered by WorkOS AuthKit
-- Optional desktop application using Tauri for local-first workflows
+## Start writing
 
----
+1. On your first visit, select the server shown and click **Confirm server**. If you see **Continue on this device**, choose that instead.
+2. Choose a theme and click **Continue**. Select **Write your first note**. Already in the workspace? Click **New note** in the sidebar and choose **Blank note** if prompted.
+3. Give the note a title like `Garden plan`. Try this in **Source**, then switch to **Split** to see the result.
 
-## Platform support
+```markdown
+# Spring planting
 
-Markup is designed to run in two environments:
+Start with **herbs** on the kitchen windowsill.
 
-- **Web application** for cloud-synced, browser-based access
-- **Desktop application (Tauri)** for local file integration, offline usage, and improved performance
+- [x] Measure the sill
+- [ ] Pick up basil seeds
+```
 
----
+![Markup with folders on the left, an open note in the centre and the document inspector on the right](/images/workspace.png)
 
-## Design philosophy
+## Find your note again
 
-Markup prioritises:
+Close the tab, then open **Recent** in the sidebar. You can also press **Ctrl+K** on Windows or Linux, or **Cmd+K** on Mac, and search for `basil`.
 
-- Speed over complexity
-- Keyboard workflows over mouse navigation
-- Structured knowledge over flat note-taking
-- Local-first editing with optional cloud synchronisation
-- Extensibility for future AI and automation features
+Markup saves your work in this browser profile. Before you clear site data or switch devices, [export a copy or check your sync status](/files).
 
----
-
-## Tech stack
-
-- Next.js App Router
-- TypeScript
-- PostgreSQL
-- Prisma ORM
-- WorkOS AuthKit
-- Zustand state management
-- Tailwind CSS \+ shadcn/ui
-- CodeMirror editor
-- KaTeX, Mermaid, and React Markdown ecosystem
-- Tauri (desktop runtime)
+<CardGroup cols={2}>
+  <Card title="Write and link notes" icon="link" href="/essentials/markdown">
+    Connect your garden plan to a shopping list.
+  </Card>
+  <Card title="Track tasks" icon="list-check" href="/tasks">
+    Turn a line in your note into a task you can track.
+  </Card>
+</CardGroup>
